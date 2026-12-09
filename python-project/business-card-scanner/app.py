@@ -1,9 +1,12 @@
+from tkinter import Image
+
 import streamlit as st
 import cv2
 import numpy as np
 import csv
 import os
 import pandas as pd
+from PIL import Image 
 
 from src.image_processing import process_image
 from src.text_extraction import extract_text
@@ -68,17 +71,17 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
 
-    file_bytes = np.asarray(
-        bytearray(uploaded_file.read()),
-        dtype=np.uint8
+    uploaded_image = Image.open(uploaded_file).convert("RGB")
+
+    image = cv2.cvtColor(
+        np.array(uploaded_image),
+        cv2.COLOR_RGB2BGR
     )
 
-    image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-
-    st.image(image, caption="Uploaded Business Card")
+    st.image(uploaded_image, caption="Uploaded Business Card")
 
     if st.button("Extract Details"):
-
+        
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
         text = extract_text(gray)
@@ -197,25 +200,25 @@ if os.path.exists(csv_file):
         edit_name = st.text_input(
             "Edit Name",
             str(selected_contact["Name"]),
-            key="edit_name"
+            key=f"edit_name_{selected_index}"
         )
 
         edit_phone = st.text_input(
             "Edit Mobile",
             str(selected_contact["Mobile"]),
-            key="edit_phone"
+            key=f"edit_phone_{selected_index}"
         )
 
         edit_email = st.text_input(
             "Edit Email",
             str(selected_contact["Email"]),
-            key="edit_email"
+            key=f"edit_email_{selected_index}"
         )
 
         edit_website = st.text_input(
             "Edit Website",
             str(selected_contact["Website"]),
-            key="edit_website"
+            key=f"edit_website_{selected_index}"
         )
 
 if st.button("Update Contact"):
@@ -248,7 +251,7 @@ if os.path.exists(csv_file):
             "Select Contact to Delete",
             df.index,
             format_func=lambda i: df.loc[i, "Name"],
-            key="delete_contact"
+            key=f"delete_contact_{selected_index}"
         )
 
         if st.button("Delete Contact"):
